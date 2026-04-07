@@ -19,9 +19,19 @@ app.use('/api/auth', authRoutes);
 app.use('/api/list', listRoutes);
 
 // MongoDB Connection
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('Connected to MongoDB'))
-  .catch((err) => console.error('Error connecting to MongoDB:', err));
+const connectDB = async () => {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log('Connected to MongoDB');
+  } catch (err) {
+    console.log('Local MongoDB not running. Starting in-memory fallback...');
+    const { MongoMemoryServer } = require('mongodb-memory-server');
+    const mongoServer = await MongoMemoryServer.create();
+    await mongoose.connect(mongoServer.getUri());
+    console.log('Connected to in-memory MongoDB fallback');
+  }
+};
+connectDB();
 
 // Start server
 const PORT = process.env.PORT || 5000;
